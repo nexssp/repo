@@ -3,13 +3,13 @@ module github.com/nexssp/repo/examples/flow
 go 1.27.5
 
 require (
-	github.com/nexssp/flow v0.123.0
-	github.com/nexssp/repo v0.11.3
+	github.com/nexssp/flow v0.128.0
+	github.com/nexssp/repo v0.11.4
 )
 
 require (
 	github.com/expr-lang/expr v1.18.2 // indirect
-	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
@@ -17,8 +17,8 @@ require (
 	github.com/leodido/go-urn v1.5.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/nexssp/kernel v1.1.1 // indirect
-	github.com/nexssp/validation v0.7.1 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	github.com/nexssp/validation v0.7.2 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
