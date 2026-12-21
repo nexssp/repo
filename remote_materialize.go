@@ -213,7 +213,13 @@ func materializeURL(ctx context.Context, spec RemoteSpec, remoteURL string, allo
 			return materializedSourceAt(spec, root, commit, remoteURL, true)
 		}
 	}
-	workDir, err := os.MkdirTemp("", "nexss-repo-remote-")
+	cacheRoot := remoteCacheRoot()
+	if err := os.MkdirAll(cacheRoot, 0o700); err != nil {
+		return MaterializedSource{}, fmt.Errorf("create remote cache: %w", err)
+	}
+	// Stage on the cache volume so promoting the validated checkout is a
+	// same-volume rename on every platform.
+	workDir, err := os.MkdirTemp(cacheRoot, ".staging-")
 	if err != nil {
 		return MaterializedSource{}, fmt.Errorf("create remote work area: %w", err)
 	}
