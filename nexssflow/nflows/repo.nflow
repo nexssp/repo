@@ -54,3 +54,8 @@
 @pipeline sync
   repo.sync
 @end
+
+@description "Fetch a public GitHub snapshot into a commit-keyed cache and return its provenance"
+@pipeline materialize
+  repo.materialize
+@end

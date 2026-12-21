@@ -40,7 +40,8 @@ func newUntrackedPathsAction(provider repository.UntrackedPathsProvider) *action
 }
 
 // Bundle returns the reusable repository action library and its public .nflow
-// definitions. The actions are read-only; no operation mutates the worktree.
+// definitions. Local inspection actions are read-only; materialize fetches a
+// public GitHub source into the dedicated cache without touching the worktree.
 func Bundle(_ map[string]string) compiler.Bundle {
 	provider := repository.New()
 	inspect := action.New("repo.inspect", func(ctx context.Context, in map[string]any) (map[string]any, error) {
@@ -92,12 +93,22 @@ func Bundle(_ map[string]string) compiler.Bundle {
 		result, err := provider.Sync(ctx, repository.SyncRequest{Root: stringValue(in, "root"), Remote: stringValue(in, "remote")})
 		return objectMap(result, err)
 	}).Description("Compare the local branch head and tags with a Git remote without mutating anything").Build()
+	materialize := action.New("repo.materialize", func(ctx context.Context, in map[string]any) (map[string]any, error) {
+		result, err := repository.MaterializeRemote(ctx, stringValue(in, "source"))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"root": result.Root, "path": result.Path, "commit": result.Commit,
+			"repository": result.Repository, "cache_hit": result.CacheHit,
+		}, nil
+	}).Description("Fetch a public GitHub source snapshot into a commit-keyed cache with provenance").Build()
 
 	return compiler.Bundle{
 		ID: ID,
 		Libraries: []action.Library{{
 			Name:    ID,
-			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions},
+			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, materialize, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions},
 		}},
 		SourceModules:   sources,
 		ExportedModules: []string{"nflows/repo.nflow"},
