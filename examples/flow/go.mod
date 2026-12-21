@@ -3,7 +3,7 @@ module github.com/nexssp/repo/examples/flow
 go 1.27.5
 
 require (
-	github.com/nexssp/flow v0.128.0
+	github.com/nexssp/flow v0.128.5
 	github.com/nexssp/repo v0.11.4
 )
 
