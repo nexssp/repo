@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/nexssp/flow/compiler"
 	"github.com/nexssp/kernel/action"
@@ -103,12 +104,18 @@ func Bundle(_ map[string]string) compiler.Bundle {
 			"repository": result.Repository, "cache_hit": result.CacheHit,
 		}, nil
 	}).Description("Fetch a public GitHub source snapshot into a commit-keyed cache with provenance").Build()
+	cacheList := action.New[struct{}, repository.RemoteCacheInventory]("repo.cache_list", func(_ context.Context, _ struct{}) (repository.RemoteCacheInventory, error) {
+		return repository.ListRemoteCache()
+	}).Description("List commit-keyed remote materialization cache entries with repository, size, and age").Build()
+	cachePrune := action.New[repository.RemoteCachePruneRequest, repository.RemoteCachePruneResult]("repo.cache_prune", func(_ context.Context, req repository.RemoteCachePruneRequest) (repository.RemoteCachePruneResult, error) {
+		return repository.PruneRemoteCache(req, time.Now())
+	}).Description("Preview or remove selected remote materialization cache snapshots").Build()
 
 	return compiler.Bundle{
 		ID: ID,
 		Libraries: []action.Library{{
 			Name:    ID,
-			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, materialize, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions},
+			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, materialize, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions, cacheList, cachePrune},
 		}},
 		SourceModules:   sources,
 		ExportedModules: []string{"nflows/repo.nflow"},
