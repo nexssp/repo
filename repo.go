@@ -129,8 +129,9 @@ type ChangedPathsRequest struct {
 
 // ChangedPathsResult returns sorted, unique absolute paths selected by Git.
 type ChangedPathsResult struct {
-	Root  string   `json:"root"`
-	Paths []string `json:"paths"`
+	Root          string   `json:"root"`
+	Paths         []string `json:"paths"`
+	RelativePaths []string `json:"relative_paths"`
 }
 
 type PackRequest struct {

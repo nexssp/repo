@@ -194,6 +194,9 @@ func TestChangedPathsPreservesGitFilterSemantics(t *testing.T) {
 	if modified.Root != root || !equalPaths(modified.Paths, absoluteTestPaths(root, "deleted.go", "modified.go", "staged.go", specialName, "untracked.go")) {
 		t.Fatalf("modified paths = %#v, want tracked changes plus non-ignored untracked paths", modified)
 	}
+	if !equalPaths(modified.RelativePaths, []string{"deleted.go", specialName, "modified.go", "staged.go", "untracked.go"}) {
+		t.Fatalf("modified relative paths = %#v", modified.RelativePaths)
+	}
 
 	staged, err := service.ChangedPaths(ctx, ChangedPathsRequest{Root: root, Staged: true})
 	if err != nil {

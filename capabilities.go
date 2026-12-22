@@ -228,7 +228,7 @@ func (s *Service) ChangedPaths(ctx context.Context, req ChangedPathsRequest) (Ch
 	if err != nil {
 		return ChangedPathsResult{}, err
 	}
-	result := ChangedPathsResult{Root: root, Paths: make([]string, 0)}
+	result := ChangedPathsResult{Root: root, Paths: make([]string, 0), RelativePaths: make([]string, 0)}
 	seen := make(map[string]struct{})
 	addPaths := func(output []byte) {
 		for _, raw := range bytes.Split(output, []byte{0}) {
@@ -284,6 +284,21 @@ func (s *Service) ChangedPaths(ctx context.Context, req ChangedPathsRequest) (Ch
 		result.Paths = append(result.Paths, path)
 	}
 	sort.Strings(result.Paths)
+	requestedRoot := root
+	if strings.TrimSpace(req.Root) != "" {
+		if absolute, absErr := filepath.Abs(req.Root); absErr == nil {
+			requestedRoot = absolute
+		}
+	}
+	for _, path := range result.Paths {
+		relative, relErr := filepath.Rel(requestedRoot, path)
+		if relErr != nil || relative == "." || relative == ".." ||
+			strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+			continue
+		}
+		result.RelativePaths = append(result.RelativePaths, filepath.ToSlash(relative))
+	}
+	sort.Strings(result.RelativePaths)
 	return result, nil
 }
 
