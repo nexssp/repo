@@ -22,7 +22,7 @@ func TestBundleExportsRunnableModule(t *testing.T) {
 	if _, err := fs.Stat(bundle.SourceModules, bundle.ExportedModules[0]); err != nil {
 		t.Fatalf("exported module missing: %v", err)
 	}
-	if len(bundle.Libraries) != 1 || len(bundle.Libraries[0].Actions) != 15 {
+	if len(bundle.Libraries) != 1 || len(bundle.Libraries[0].Actions) != 16 {
 		t.Fatalf("unexpected action libraries: %#v", bundle.Libraries)
 	}
 	hasChangedPaths := false

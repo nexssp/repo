@@ -13,6 +13,7 @@ import (
 	"github.com/nexssp/flow/compiler"
 	"github.com/nexssp/kernel/action"
 	repository "github.com/nexssp/repo"
+	"github.com/nexssp/repo/inferref"
 )
 
 const ID = "repo"
@@ -115,7 +116,7 @@ func Bundle(_ map[string]string) compiler.Bundle {
 		ID: ID,
 		Libraries: []action.Library{{
 			Name:    ID,
-			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, materialize, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions, cacheList, cachePrune},
+			Actions: []action.AnyAction{inspect, files, diff, newChangedPathsAction(provider), newUntrackedPathsAction(provider), pack, sync, materialize, githubInspect, githubTags, githubNormalize, githubLatestSemver, githubModuleVersions, cacheList, cachePrune, inferref.InferAction},
 		}},
 		SourceModules:   sources,
 		ExportedModules: []string{"nflows/repo.nflow"},
