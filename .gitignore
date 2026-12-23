@@ -3,3 +3,4 @@
 *.out
 .flow-state/
 /examples/flow/flow
+.nexss.srcpack.state
